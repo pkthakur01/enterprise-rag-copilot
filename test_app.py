@@ -24,6 +24,14 @@ class Tests(unittest.TestCase):
         self.ingest("policy","refund refund refund")
         self.ingest("policy","password reset")
         self.assertEqual(self.query("password").json()["sources"][0]["text"],"password reset")
+    @patch("app.search")
+    def test_blank_query_rejected_before_retrieval(self,search):
+        for question in (" ", "\t\n", " \t "):
+            with self.subTest(question=question):
+                response=self.query(question,generate=True)
+                self.assertEqual(response.status_code,422)
+                self.assertEqual(response.json()["detail"],"Blank question")
+        search.assert_not_called()
     def test_empty_index(self):
         self.assertEqual(self.query("unknown").json()["mode"],"no_evidence")
     def test_provider_not_configured(self):

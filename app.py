@@ -153,6 +153,8 @@ def ingest(doc:Document):
 
 @app.post("/v1/query")
 def query(body:Question):
+    if not body.question.strip():
+        raise HTTPException(422,"Blank question")
     try:
         hits=search(body.question,body.top_k)
         if not hits: return {"mode":"no_evidence","sources":[],"answer":None,"citations":[]}
